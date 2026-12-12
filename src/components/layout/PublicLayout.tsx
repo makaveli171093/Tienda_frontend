@@ -1,10 +1,15 @@
 import { Link, Outlet } from 'react-router-dom';
-import { ShoppingBag, Store, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
 import { APP_ROUTES } from '@/constants/marketplace.constants';
 import { Button } from '@/components/ui/Button';
+import { useAuthStore } from '@/stores/auth.store';
 
 export function PublicLayout() {
   const appName = import.meta.env.VITE_APP_NAME || 'MercadoLocal';
+  const user = useAuthStore((s) => s.user);
+
+  const dashboardHref =
+    user?.role === 'SUPER_ADMIN' ? APP_ROUTES.ADMIN_DASHBOARD : APP_ROUTES.VENDOR_DASHBOARD;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -24,12 +29,21 @@ export function PublicLayout() {
                 <span className="hidden sm:inline">Carrito</span>
               </Button>
             </Link>
-            <Link to={APP_ROUTES.LOGIN}>
-              <Button variant="secondary" size="sm">
-                <ShieldCheck className="h-4 w-4" />
-                <span>Acceso Tiendas</span>
-              </Button>
-            </Link>
+            {user ? (
+              <Link to={dashboardHref}>
+                <Button size="sm">
+                  <LayoutDashboard className="h-4 w-4" />
+                  <span>{user.role === 'SUPER_ADMIN' ? 'Panel Admin' : 'Mi Tienda'}</span>
+                </Button>
+              </Link>
+            ) : (
+              <Link to={APP_ROUTES.LOGIN}>
+                <Button variant="secondary" size="sm">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Acceso Tiendas</span>
+                </Button>
+              </Link>
+            )}
           </nav>
         </div>
       </header>

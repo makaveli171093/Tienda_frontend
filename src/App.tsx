@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
+import { ToastContainer } from '@/components/ui/ToastContainer';
+import { useAuthBootstrap } from '@/hooks/useAuthBootstrap';
 import { AppRouter } from '@/routes/AppRouter';
 
 const queryClient = new QueryClient({
@@ -13,12 +15,22 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppShell() {
+  useAuthBootstrap();
+  return (
+    <>
+      <AppRouter />
+      <ToastContainer />
+    </>
+  );
+}
+
 export function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <AppRouter />
+          <AppShell />
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>
